@@ -9,8 +9,23 @@ from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, g, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+try:
+    import libsql
+except ImportError:
+    libsql = None
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(BASE_DIR, "hospital.db")
+
+
+TURSO_URL = os.getenv("TURSO_DATABASE_URL")
+TURSO_TOKEN = os.getenv("TURSO_AUTH_TOKEN")
 
 
 def load_secret():
@@ -45,12 +60,12 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "0") == "1",
 )
 
-# Set ALLOW_SIGNUP=0 in the environment to close public signup.
+# Allow sign up block 
 ALLOW_SIGNUP = os.getenv("ALLOW_SIGNUP", "1") == "1"
 USERNAME_RE = re.compile(r"^[a-z0-9_.]{3,30}$")
 PUBLIC_ENDPOINTS = {"login", "signup", "setup", "static"}
 
-# Login throttle: this many wrong passwords for one username within the window
+# Login throttle: to block many login attempt
 # blocks further attempts until the oldest one expires.
 LOGIN_MAX_FAILS = 5
 LOGIN_WINDOW = 600  # seconds
@@ -106,10 +121,22 @@ CREATE TABLE IF NOT EXISTS login_failures (
 """
 
 
+def connect_db():
+    """Open a database connection.
+
+    Turso first (data lives in the cloud and survives restarts),
+    local SQLite file second (Pybox / no Turso values set).
+    """
+    if TURSO_URL and libsql is not None:
+        return libsql.connect(database=TURSO_URL, auth_token=TURSO_TOKEN)
+    db = sqlite3.connect(DB)
+    db.row_factory = sqlite3.Row
+    return db
+
+
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(DB)
-        g.db.row_factory = sqlite3.Row
+        g.db = connect_db()
     return g.db
 
 
@@ -121,19 +148,26 @@ def close_db(e=None):
 
 
 def init_db():
-    db = sqlite3.connect(DB)
-    db.executescript(SCHEMA)
+    db = connect_db()
+    # sqlite3-only shortcut, the remote driver does not have it.
+    for stmt in SCHEMA.split(";"):
+        stmt = stmt.strip()
+        if stmt:
+            db.execute(stmt)
     # Older databases: add the payment-tracking columns without losing data.
-    cols = {row[1] for row in db.execute("PRAGMA table_info(bills)")}
     for col in ("paid_by", "paid_at"):
-        if col not in cols:
+        try:
             db.execute(f"ALTER TABLE bills ADD COLUMN {col} TEXT")
+        except Exception:
+            pass
     db.commit()
     db.close()
 
 
 def q(sql, args=(), one=False):
-    rows = get_db().execute(sql, args).fetchall()
+    cur = get_db().execute(sql, args)
+    cols = [d[0] for d in cur.description] if cur.description else []
+    rows = [dict(zip(cols, row)) for row in cur.fetchall()]
     if one:
         return rows[0] if rows else None
     return rows
