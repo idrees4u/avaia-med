@@ -214,6 +214,17 @@ def security_headers(resp):
     return resp
 
 
+@app.errorhandler(405)
+def method_not_allowed(e):
+    """Wrong method for this page, e.g. the browser re-sent a POST when
+    switching between mobile and desktop view.
+
+    Instead of Flask's plain "Method Not Allowed" page, send the user
+    back to the dashboard. require_login will send them to login/setup
+    first if they are not signed in yet."""
+    return redirect(url_for("dashboard"))
+
+
 def login_wait_seconds(key):
     """Seconds left before this username may try again (0 means allowed)."""
     now = time.time()
