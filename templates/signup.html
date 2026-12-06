@@ -1,0 +1,23 @@
+{% extends "auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<h1 class="auth-title">Create account</h1>
+<p class="summary">New accounts get staff access.</p>
+<form method="post">
+  <div class="field">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="none" required
+           pattern="[A-Za-z0-9_.]{3,30}" title="3 to 30 characters: letters, numbers, dot or underscore">
+  </div>
+  <div class="field">
+    <label for="password">Password (8+ characters)</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+  </div>
+  <div class="field">
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required>
+  </div>
+  <button class="btn btn-block" type="submit">Create account</button>
+</form>
+<p class="auth-alt">Already have one? <a href="{{ url_for('login') }}">Sign in</a></p>
+{% endblock %}

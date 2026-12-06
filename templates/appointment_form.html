@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Book appointment{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Book appointment</h1></div>
+
+<div class="card">
+  {% if not patients or not doctors %}
+    <p class="empty">
+      You need at least one patient and one doctor first.
+      {% if not patients %}<a href="{{ url_for('patient_new') }}">Register a patient</a>.{% endif %}
+      {% if not doctors %}<a href="{{ url_for('doctor_new') }}">Add a doctor</a>.{% endif %}
+    </p>
+  {% else %}
+  <form method="post">
+    <div class="form-grid">
+      <div>
+        <label for="patient_id">Patient</label>
+        <select id="patient_id" name="patient_id" required>
+          <option value="">Select patient</option>
+          {% for p in patients %}
+            <option value="{{ p.id }}" {{ 'selected' if form.get('patient_id')|string == p.id|string }}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="doctor_id">Doctor</label>
+        <select id="doctor_id" name="doctor_id" required>
+          <option value="">Select doctor</option>
+          {% for d in doctors %}
+            <option value="{{ d.id }}" {{ 'selected' if form.get('doctor_id')|string == d.id|string }}>{{ d.name }}{% if d.specialty %} ({{ d.specialty }}){% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" value="{{ form.get('date', '') }}" data-min-today required>
+      </div>
+      <div>
+        <label for="time">Time</label>
+        <input id="time" name="time" type="time" value="{{ form.get('time', '') }}" required>
+      </div>
+      <div class="full">
+        <label for="reason">Reason for visit</label>
+        <textarea id="reason" name="reason" placeholder="Short description of the problem">{{ form.get('reason', '') }}</textarea>
+      </div>
+    </div>
+    <p>
+      <button class="btn" type="submit">Book appointment</button>
+      <a class="btn btn-secondary" href="{{ url_for('appointments') }}">Cancel</a>
+    </p>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

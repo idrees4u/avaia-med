@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | Avaia Med</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
+  <script src="{{ url_for('static', filename='js/app.js', v=5) }}" defer></script>
+</head>
+<body>
+{% macro logo() %}<i class="fa-solid fa-staff-snake logo" aria-hidden="true"></i>{% endmacro %}
+{% set ep = request.endpoint or '' %}
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Avaia <span>Med{{ logo() }}</span></div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('patients') }}" class="{{ 'active' if ep.startswith('patient') }}">Patients</a>
+      <a href="{{ url_for('doctors') }}" class="{{ 'active' if ep.startswith('doctor') }}">Doctors</a>
+      <a href="{{ url_for('appointments') }}" class="{{ 'active' if ep.startswith('appointment') }}">Appointments</a>
+      <a href="{{ url_for('billing') }}" class="{{ 'active' if ep.startswith('bill') }}">Billing</a>
+      {% if current_user and current_user.role == 'admin' %}
+      <a href="{{ url_for('admin') }}" class="{{ 'active' if ep == 'admin' }}">Admin</a>
+      {% endif %}
+    </nav>
+    {% if current_user %}
+    <div class="sidebar-user">
+      <div class="who">{{ current_user.username }} <span>({{ current_user.role }})</span></div>
+      <form method="post" action="{{ url_for('logout') }}"
+            data-confirm="You will need to sign in again to keep using Avaia Med."
+            data-confirm-title="Sign out?" data-confirm-ok="Sign out" data-confirm-cancel="Stay signed in">
+        <button class="logout-card" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span>Sign out</span>
+        </button>
+      </form>
+    </div>
+    {% endif %}
+    <div class="sidebar-sign">
+      <span>Built with</span>
+      <svg viewBox="0 0 24 24" role="img" aria-label="love"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>by Idrees</span>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" id="menuBtn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="sidebar">
+        <span></span><span></span><span></span>
+      </button>
+      <a class="brand-top" href="{{ url_for('dashboard') }}">Avaia<span>Med{{ logo() }}</span></a>
+
+      <form class="search" action="{{ url_for('search') }}" method="get">
+        <input type="search" name="q" placeholder="Search patients or doctors"
+               value="{{ request.args.get('q', '') }}">
+        <button class="btn btn-sm" type="submit">Search</button>
+      </form>
+
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+    </header>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite">
+  {% for category, m in get_flashed_messages(with_categories=true) %}
+    <div class="toast{{ ' error' if category == 'error' }}" role="status">
+      <span>{{ m }}</span>
+      <button class="toast-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+  {% endfor %}
+</div>
+
+<dialog class="dialog" id="confirmDialog">
+  <form method="dialog">
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p id="confirmText"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-secondary" id="confirmCancel" value="cancel">Go back</button>
+      <button class="btn btn-danger" id="confirmOk" value="ok">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>

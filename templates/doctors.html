@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Doctors{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Doctors</h1>
+  <a class="btn" href="{{ url_for('doctor_new') }}">Add doctor</a>
+</div>
+
+<div class="card">
+  {% if doctors %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Specialty</th><th>Phone</th><th>Email</th><th>Available days</th></tr></thead>
+      <tbody>
+      {% for d in doctors %}
+        <tr>
+          <td><a href="{{ url_for('doctor_detail', did=d.id) }}">{{ d.name }}</a></td>
+          <td>{{ d.specialty or '-' }}</td>
+          <td>{{ d.phone or '-' }}</td>
+          <td>{{ d.email or '-' }}</td>
+          <td>{{ d.available_days or '-' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No doctors yet. Add the first one so appointments can be booked.</p>
+  {% endif %}
+</div>
+{% endblock %}

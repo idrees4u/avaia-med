@@ -1,0 +1,33 @@
+# PyBox workspace
+.pybox/
+pybox-config.json
+
+# Secrets and local data: never commit these
+.env
+.secret_key
+hospital.db
+*.db
+
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.matplotlib/
+.ipython/
+.jupyter/
+.cache/
+.coverage
+
+# Packaging and virtual environments
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db

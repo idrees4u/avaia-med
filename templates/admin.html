@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Admin</h1></div>
+
+<div class="stats">
+  <div class="stat"><div class="label">Revenue collected</div><div class="value">{{ "%.2f"|format(stats.revenue) }}</div></div>
+  <div class="stat"><div class="label">Outstanding</div><div class="value">{{ "%.2f"|format(stats.unpaid) }}</div></div>
+  <div class="stat"><div class="label">Appointments, all time</div><div class="value">{{ stats.appointments }}</div></div>
+  <div class="stat"><div class="label">Accounts</div><div class="value">{{ stats.accounts }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Appointments per doctor</h2>
+  {% if per_doctor %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Doctor</th><th>Specialty</th><th>Total</th><th>Scheduled</th><th>Completed</th><th>Cancelled</th></tr></thead>
+      <tbody>
+      {% for d in per_doctor %}
+        <tr>
+          <td><a href="{{ url_for('doctor_detail', did=d.id) }}">{{ d.name }}</a></td>
+          <td>{{ d.specialty or '-' }}</td>
+          <td>{{ d.total }}</td>
+          <td>{{ d.scheduled }}</td>
+          <td>{{ d.completed }}</td>
+          <td>{{ d.cancelled }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No doctors yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Accounts</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Username</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u.username }}{% if u.id == current_user.id %} <span class="badge badge-muted">You</span>{% endif %}</td>
+          <td><span class="badge {{ 'badge-ok' if u.role == 'admin' else 'badge-muted' }}">{{ u.role }}</span></td>
+          <td>{{ u.created_at[:10] }}</td>
+          <td>
+            {% if u.id != current_user.id %}
+              <form class="inline" method="post" action="{{ url_for('user_role', uid=u.id) }}"
+                    data-confirm="{{ 'Make ' ~ u.username ~ ' staff? They will lose admin access.' if u.role == 'admin' else 'Make ' ~ u.username ~ ' an admin? They will be able to delete records and manage accounts.' }}"
+                    data-confirm-title="Change role" data-confirm-ok="{{ 'Make staff' if u.role == 'admin' else 'Make admin' }}" data-confirm-style="primary">
+                <input type="hidden" name="role" value="{{ 'staff' if u.role == 'admin' else 'admin' }}">
+                <button class="btn btn-sm btn-secondary" type="submit">{{ 'Make staff' if u.role == 'admin' else 'Make admin' }}</button>
+              </form>
+              <form class="inline" method="post" action="{{ url_for('user_delete', uid=u.id) }}"
+                    data-confirm="Delete the account {{ u.username }}? They will no longer be able to sign in."
+                    data-confirm-title="Delete account" data-confirm-ok="Delete account">
+                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

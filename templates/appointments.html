@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Appointments</h1>
+  <a class="btn" href="{{ url_for('appointment_new') }}">Book appointment</a>
+</div>
+
+<div class="card">
+  {% if appointments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for a in appointments %}
+        <tr>
+          <td>{{ a.date }}</td>
+          <td>{{ a.time }}</td>
+          <td><a href="{{ url_for('patient_detail', pid=a.patient_id) }}">{{ a.patient }}</a></td>
+          <td><a href="{{ url_for('doctor_detail', did=a.doctor_id) }}">{{ a.doctor }}</a></td>
+          <td>{{ a.reason or '-' }}</td>
+          <td>
+            <span class="badge {{ 'badge-ok' if a.status == 'Completed' else 'badge-warn' if a.status == 'Scheduled' else 'badge-muted' }}">{{ a.status }}</span>
+            {% if a.status == 'Scheduled' and a.date < today %}<span class="badge badge-bad">Overdue</span>{% endif %}
+          </td>
+          <td>
+            {% if a.status == 'Scheduled' %}
+              <form class="inline" method="post" action="{{ url_for('appointment_status', aid=a.id) }}">
+                <input type="hidden" name="status" value="Completed">
+                <button class="btn btn-sm" type="submit">Complete</button>
+              </form>
+              <form class="inline" method="post" action="{{ url_for('appointment_status', aid=a.id) }}"
+                    data-confirm="Cancel the appointment for {{ a.patient }} with {{ a.doctor }} on {{ a.date }} at {{ a.time }}?"
+                    data-confirm-title="Cancel appointment" data-confirm-ok="Cancel appointment" data-confirm-cancel="Keep it">
+                <input type="hidden" name="status" value="Cancelled">
+                <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No appointments yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

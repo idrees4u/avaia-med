@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Register patient{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Register patient</h1></div>
+
+<div class="card">
+  <form method="post">
+    <div class="form-grid">
+      <div class="full">
+        <label for="name">Full name</label>
+        <input id="name" name="name" value="{{ form.get('name', '') }}" maxlength="100" required>
+      </div>
+      <div>
+        <label for="age">Age</label>
+        <input id="age" name="age" type="number" min="0" max="130" value="{{ form.get('age', '') }}">
+      </div>
+      <div>
+        <label for="gender">Gender</label>
+        <select id="gender" name="gender">
+          <option value="">Select</option>
+          {% for g in ['Female', 'Male', 'Other'] %}
+            <option {{ 'selected' if form.get('gender') == g }}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" value="{{ form.get('phone', '') }}" maxlength="20">
+      </div>
+      <div>
+        <label for="address">Address</label>
+        <input id="address" name="address" value="{{ form.get('address', '') }}" maxlength="200">
+      </div>
+      <div class="full">
+        <label for="history">Medical history</label>
+        <textarea id="history" name="history" placeholder="Allergies, past conditions, ongoing medication" maxlength="2000">{{ form.get('history', '') }}</textarea>
+      </div>
+    </div>
+    <p>
+      <button class="btn" type="submit">Save patient</button>
+      <a class="btn btn-secondary" href="{{ url_for('patients') }}">Cancel</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

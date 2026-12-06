@@ -1,0 +1,22 @@
+{% extends "auth_base.html" %}
+{% block title %}First-time setup{% endblock %}
+{% block content %}
+<h1 class="auth-title">Create the admin account</h1>
+<p class="summary">First run. This account will be the admin, with full access.</p>
+<form method="post">
+  <div class="field">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="none" required
+           pattern="[A-Za-z0-9_.]{3,30}" title="3 to 30 characters: letters, numbers, dot or underscore">
+  </div>
+  <div class="field">
+    <label for="password">Password (8+ characters)</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+  </div>
+  <div class="field">
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required>
+  </div>
+  <button class="btn btn-block" type="submit">Create admin</button>
+</form>
+{% endblock %}

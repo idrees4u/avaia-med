@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Add doctor{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Add doctor</h1></div>
+
+<div class="card">
+  <form method="post">
+    <div class="form-grid">
+      <div class="full">
+        <label for="name">Full name</label>
+        <input id="name" name="name" value="{{ form.get('name', '') }}" maxlength="100" required>
+      </div>
+      <div>
+        <label for="specialty">Specialty</label>
+        <select id="specialty" name="specialty" data-other="{{ other }}">
+          <option value="">Select specialty</option>
+          {% for s in specialties %}
+            <option value="{{ s }}" {{ 'selected' if form.get('specialty') == s }}>{{ s }}</option>
+          {% endfor %}
+          <option value="{{ other }}" {{ 'selected' if form.get('specialty') == other }}>Other (type it)</option>
+        </select>
+        <input id="specialty_other" name="specialty_other" class="spaced" placeholder="Type the specialty"
+               value="{{ form.get('specialty_other', '') }}" maxlength="60" {{ 'hidden' if form.get('specialty') != other }}>
+      </div>
+      <div>
+        <label for="available_days">Available days</label>
+        <input id="available_days" name="available_days" placeholder="e.g. Mon, Wed, Fri" value="{{ form.get('available_days', '') }}" maxlength="60">
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" value="{{ form.get('phone', '') }}" maxlength="20">
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="{{ form.get('email', '') }}" maxlength="120">
+      </div>
+    </div>
+    <p>
+      <button class="btn" type="submit">Save doctor</button>
+      <a class="btn btn-secondary" href="{{ url_for('doctors') }}">Cancel</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

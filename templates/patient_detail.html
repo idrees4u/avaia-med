@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ p.name }}</h1>
+  <div>
+    <a class="btn" href="{{ url_for('appointment_new', patient_id=p.id) }}">Book appointment</a>
+    <a class="btn btn-secondary" href="{{ url_for('bill_new', patient_id=p.id) }}">Create bill</a>
+    {% if current_user and current_user.role == 'admin' %}
+    <form class="inline" method="post" action="{{ url_for('patient_delete', pid=p.id) }}"
+          data-confirm="Delete {{ p.name }}? This also removes {{ appts|length }} appointment(s) and {{ bills|length }} bill(s). This can't be undone."
+          data-confirm-title="Delete patient" data-confirm-ok="Delete patient">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Details</h2>
+  <dl class="kv">
+    <dt>Age</dt><dd>{{ p.age or '-' }}</dd>
+    <dt>Gender</dt><dd>{{ p.gender or '-' }}</dd>
+    <dt>Phone</dt><dd>{{ p.phone or '-' }}</dd>
+    <dt>Address</dt><dd>{{ p.address or '-' }}</dd>
+    <dt>Registered</dt><dd>{{ p.created_at[:10] }}</dd>
+    <dt>Medical history</dt><dd>{{ p.history or '-' }}</dd>
+  </dl>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Appointments</h2>
+    {% if appts %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for a in appts %}
+          <tr>
+            <td>{{ a.date }}</td><td>{{ a.time }}</td>
+            <td><a href="{{ url_for('doctor_detail', did=a.doctor_id) }}">{{ a.doctor }}</a></td>
+            <td>
+              <span class="badge {{ 'badge-ok' if a.status == 'Completed' else 'badge-warn' if a.status == 'Scheduled' else 'badge-muted' }}">{{ a.status }}</span>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No appointments yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Bills</h2>
+    {% if bills %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Description</th><th>Amount</th><th>Status</th><th>Paid by</th></tr></thead>
+        <tbody>
+        {% for b in bills %}
+          <tr>
+            <td>{{ b.description or '-' }}</td>
+            <td>{{ "%.2f"|format(b.amount) }}</td>
+            <td><span class="badge {{ 'badge-ok' if b.status == 'Paid' else 'badge-warn' }}">{{ b.status }}</span></td>
+            <td>{% if b.status == 'Paid' and b.paid_by %}{{ b.paid_by }}, {{ b.paid_at[:10] }}{% else %}-{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No bills yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

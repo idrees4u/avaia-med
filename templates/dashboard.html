@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <div>
+    <a class="btn" href="{{ url_for('patient_new') }}">Register patient</a>
+    <a class="btn btn-secondary" href="{{ url_for('appointment_new') }}">Book appointment</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="label">Patients</div><div class="value">{{ stats.patients }}</div></div>
+  <div class="stat"><div class="label">Doctors</div><div class="value">{{ stats.doctors }}</div></div>
+  <div class="stat"><div class="label">Scheduled appointments</div><div class="value">{{ stats.appointments }}</div></div>
+  <div class="stat"><div class="label">Unpaid bills</div><div class="value">{{ "%.2f"|format(stats.unpaid) }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Upcoming appointments</h2>
+    {% if upcoming %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th></tr></thead>
+        <tbody>
+        {% for a in upcoming %}
+          <tr><td>{{ a.date }}</td><td>{{ a.time }}</td><td>{{ a.patient }}</td><td>{{ a.doctor }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No upcoming appointments.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Recently registered</h2>
+    {% if recent %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Age</th><th>Phone</th></tr></thead>
+        <tbody>
+        {% for p in recent %}
+          <tr>
+            <td><a href="{{ url_for('patient_detail', pid=p.id) }}">{{ p.name }}</a></td>
+            <td>{{ p.age or '-' }}</td>
+            <td>{{ p.phone or '-' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No patients registered yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

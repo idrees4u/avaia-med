@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sign in{% endblock %} | Avaia Med</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
+  <script src="{{ url_for('static', filename='js/app.js', v=5) }}" defer></script>
+</head>
+<body>
+<button class="icon-btn auth-theme" id="themeBtn" type="button" aria-label="Switch theme">
+  <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="5"/>
+    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+  </svg>
+</button>
+
+<main class="auth-wrap">
+  <div class="auth-brand">Avaia<span>Med<i class="fa-solid fa-staff-snake logo" aria-hidden="true"></i></span></div>
+  <div class="card auth-card">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite">
+  {% for category, m in get_flashed_messages(with_categories=true) %}
+    <div class="toast{{ ' error' if category == 'error' }}" role="status">
+      <span>{{ m }}</span>
+      <button class="toast-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+  {% endfor %}
+</div>
+</body>
+</html>

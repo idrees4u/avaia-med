@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Search</h1></div>
+
+{% if not term %}
+  <div class="card"><p class="empty">Type a name, phone number or specialty in the search box above.</p></div>
+{% else %}
+  <div class="card">
+    <h2>Patients ({{ patients|length }})</h2>
+    {% if patients %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th></tr></thead>
+        <tbody>
+        {% for p in patients %}
+          <tr>
+            <td><a href="{{ url_for('patient_detail', pid=p.id) }}">{{ p.name }}</a></td>
+            <td>{{ p.age or '-' }}</td>
+            <td>{{ p.gender or '-' }}</td>
+            <td>{{ p.phone or '-' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No patients match "{{ term }}".</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Doctors ({{ doctors|length }})</h2>
+    {% if doctors %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Specialty</th><th>Phone</th><th>Available days</th></tr></thead>
+        <tbody>
+        {% for d in doctors %}
+          <tr>
+            <td><a href="{{ url_for('doctor_detail', did=d.id) }}">{{ d.name }}</a></td>
+            <td>{{ d.specialty or '-' }}</td>
+            <td>{{ d.phone or '-' }}</td>
+            <td>{{ d.available_days or '-' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No doctors match "{{ term }}".</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

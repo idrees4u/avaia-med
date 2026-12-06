@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Patients</h1>
+  <a class="btn" href="{{ url_for('patient_new') }}">Register patient</a>
+</div>
+
+<div class="card">
+  {% if patients %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Registered</th></tr></thead>
+      <tbody>
+      {% for p in patients %}
+        <tr>
+          <td><a href="{{ url_for('patient_detail', pid=p.id) }}">{{ p.name }}</a></td>
+          <td>{{ p.age or '-' }}</td>
+          <td>{{ p.gender or '-' }}</td>
+          <td>{{ p.phone or '-' }}</td>
+          <td>{{ p.created_at[:10] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No patients yet. Register the first one.</p>
+  {% endif %}
+</div>
+{% endblock %}

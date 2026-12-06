@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Billing</h1>
+  <a class="btn" href="{{ url_for('bill_new') }}">Create bill</a>
+</div>
+
+<div class="card">
+  {% if bills %}
+  {% set outstanding = bills|selectattr('status', 'equalto', 'Unpaid')|sum(attribute='amount') %}
+  <p class="summary">Outstanding: <strong>{{ "%.2f"|format(outstanding) }}</strong></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Patient</th><th>Description</th><th>Amount</th><th>Status</th><th>Paid by</th><th></th></tr></thead>
+      <tbody>
+      {% for b in bills %}
+        <tr>
+          <td>{{ b.created_at[:10] }}</td>
+          <td><a href="{{ url_for('patient_detail', pid=b.patient_id) }}">{{ b.patient }}</a></td>
+          <td>{{ b.description or '-' }}</td>
+          <td>{{ "%.2f"|format(b.amount) }}</td>
+          <td><span class="badge {{ 'badge-ok' if b.status == 'Paid' else 'badge-warn' }}">{{ b.status }}</span></td>
+          <td>{% if b.status == 'Paid' and b.paid_by %}{{ b.paid_by }}, {{ b.paid_at[:10] }}{% else %}-{% endif %}</td>
+          <td>
+            {% if b.status != 'Paid' %}
+              <form class="inline" method="post" action="{{ url_for('bill_pay', bid=b.id) }}"
+                    data-confirm="Mark the {{ '%.2f'|format(b.amount) }} bill for {{ b.patient }} as paid?"
+                    data-confirm-title="Mark as paid" data-confirm-ok="Mark as paid" data-confirm-style="primary">
+                <button class="btn btn-sm" type="submit">Mark as paid</button>
+              </form>
+            {% elif current_user and current_user.role == 'admin' %}
+              <form class="inline" method="post" action="{{ url_for('bill_unpay', bid=b.id) }}"
+                    data-confirm="Reverse the payment of {{ '%.2f'|format(b.amount) }} for {{ b.patient }}? The bill will be unpaid again and the revenue figure will drop."
+                    data-confirm-title="Mark as unpaid" data-confirm-ok="Mark unpaid">
+                <button class="btn btn-sm btn-danger" type="submit">Mark unpaid</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No bills yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
